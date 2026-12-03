@@ -7,6 +7,7 @@ No gateway websocket, no event loop, no CLI. Every call is an on-demand HTTP
 request.
 
 ```sh
+go env -w GOPRIVATE=github.com/Herrscherd/*
 go get github.com/Herrscherd/dctl
 ```
 
