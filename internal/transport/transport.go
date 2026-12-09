@@ -33,6 +33,7 @@ var ErrDisabled = errors.New("dctl: no bot token (DISCORD_BOT_TOKEN)")
 // APIError is a non-2xx response from the Discord REST API.
 type APIError struct {
 	Status int
+	Code   int
 	Body   string
 }
 
@@ -229,12 +230,23 @@ func waitFor(ctx context.Context, wait time.Duration) error {
 
 func decodeResponse(status int, respBody []byte, out any) error {
 	if !isSuccess(status) {
-		return &APIError{Status: status, Body: strings.TrimSpace(string(respBody))}
+		return newAPIError(status, respBody)
 	}
 	if out == nil || len(respBody) == 0 {
 		return nil
 	}
 	return json.Unmarshal(respBody, out)
+}
+
+func newAPIError(status int, respBody []byte) *APIError {
+	apiErr := &APIError{Status: status, Body: strings.TrimSpace(string(respBody))}
+	var failure struct {
+		Code int `json:"code"`
+	}
+	if json.Unmarshal(respBody, &failure) == nil {
+		apiErr.Code = failure.Code
+	}
+	return apiErr
 }
 
 func isSuccess(status int) bool { return status >= 200 && status < 300 }

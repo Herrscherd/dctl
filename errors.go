@@ -3,7 +3,12 @@ package dctl
 import (
 	"errors"
 	"fmt"
+
+	"github.com/Herrscherd/dctl/internal/transport"
 )
+
+// APIError is a non-2xx response from the Discord REST API, with the Discord error code of its body in Code.
+type APIError = transport.APIError
 
 // ErrNoGuild is returned by [Guilds.Sole] when the bot is in no server.
 var ErrNoGuild = errors.New("dctl: bot is in no server (invite it first)")
