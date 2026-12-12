@@ -14,6 +14,7 @@ const (
 	InteractionCommand      = 2
 	InteractionComponent    = 3
 	InteractionAutocomplete = 4
+	InteractionModalSubmit  = 5
 )
 
 // Interaction is the subset of a Discord INTERACTION_CREATE we handle
@@ -50,10 +51,11 @@ func (i Interaction) UserID() string {
 // interaction (type 3) the command fields are empty and CustomID/Values carry
 // the clicked component's id and the selected value(s) instead.
 type InteractionData struct {
-	Name     string              `json:"name"`
-	Options  []InteractionOption `json:"options"`
-	CustomID string              `json:"custom_id"`
-	Values   []string            `json:"values"`
+	Name       string              `json:"name"`
+	Options    []InteractionOption `json:"options"`
+	CustomID   string              `json:"custom_id"`
+	Values     []string            `json:"values"`
+	Components []ModalRow          `json:"components"`
 }
 
 // InteractionOption is one command option; for subcommands, Options nests.

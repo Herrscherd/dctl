@@ -159,8 +159,12 @@ func (c *Channels) Archive(ctx context.Context, channelID string) error {
 	if err != nil {
 		return err
 	}
-	if channelType == ChannelNewsThread || channelType == ChannelPublicThread || channelType == ChannelPrivateThread {
-		return c.rt.Do(ctx, http.MethodPatch, "/channels/"+seg(channelID), map[string]any{"archived": true}, nil)
+	if isThread(channelType) {
+		return c.rt.Do(ctx, http.MethodPatch, "/channels/"+seg(channelID), map[string]any{fieldArchived: true}, nil)
 	}
 	return c.Delete(ctx, channelID)
+}
+
+func isThread(channelType int) bool {
+	return channelType == ChannelNewsThread || channelType == ChannelPublicThread || channelType == ChannelPrivateThread
 }

@@ -27,12 +27,13 @@ msgs, _ := c.Messages().Read(ctx, "", 20, "")           // oldest-first
 | `Guilds()` | `List` `Sole` |
 | `Members()` | `List` `Get` `Kick` `Ban` |
 | `Roles()` | `List` `Create` `Update` `Delete` `Assign` `Unassign` |
-| `Threads()` | `Start` `StartPrivate` `AddMember` `CreateForum` `ForumPost` |
+| `Threads()` | `Start` `StartPrivate` `AddMember` `CreateForum` `ForumPost` `ActiveThreads` `Archive` `Unarchive` `Lock` `Unlock` |
+| `Pins()` | `List` `Pin` `Unpin` |
 | `Reactions()` | `Add` `Remove` |
 | `Permissions()` | `Set` `Remove` |
 | `Webhooks()` | `Create` `List` `Delete` `Execute` |
-| `Components()` | `SendSelectMenu` `Ack` |
-| `Interactions()` | `Register` `RegisterCommands` `List` `Create` `Edit` `Delete` `Registry` `Respond` `Defer` `RespondAutocomplete` `EditResponse` `UpsertStatusMessage` `AppID` |
+| `Components()` | `SendSelectMenu` `SendButtons` `Ack` |
+| `Interactions()` | `Register` `RegisterCommands` `List` `Create` `Edit` `Delete` `Registry` `Respond` `RespondModal` `Defer` `RespondAutocomplete` `EditResponse` `UpsertStatusMessage` `AppID` |
 
 ## Defaults, and what `""` means
 
@@ -41,6 +42,30 @@ A channel-scoped operation accepts `""` for the configured default channel.
 A guild-scoped one accepts `""` for the bot's sole guild, or for the guild pinned
 by `WithGuild`, which a bot in several servers needs. `CreateUnder` and
 `EnsureUnder` need neither: they read the guild off the parent category.
+
+## Buttons and modals
+
+`Components().SendButtons` posts rows of buttons. A button takes a `CustomID`
+that routes the click back to the caller, except a `ButtonLink` button, which
+takes a `URL` instead. A row holds at most five buttons, and a message at most
+five rows.
+
+`Interactions().RespondModal` answers an interaction with a popup form of up to
+five text fields. The submission comes back as an interaction of type
+`InteractionModalSubmit`, and `Data.ModalValue(fieldID)` reads the text of each
+field.
+
+A layout that breaks Discord's limits returns `ErrInvalidComponent` without a
+request.
+
+## Threads and pins
+
+`Threads().ActiveThreads` lists the unarchived threads of a guild, optionally
+kept to the threads opened in one channel. `Archive`, `Unarchive`, `Lock` and
+`Unlock` act on one thread and return `ErrNotThread` for any other channel, so
+a thread verb never archives a plain channel.
+
+`Pins()` lists a channel's pinned messages, and pins or unpins one message.
 
 ## Attachments
 

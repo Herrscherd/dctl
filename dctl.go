@@ -119,6 +119,9 @@ func (c *Client) Reactions() *Reactions { return &Reactions{rt: c.rt, def: c.def
 // Threads returns the client for threads.
 func (c *Client) Threads() *Threads { return &Threads{rt: c.rt, def: c.def} }
 
+// Pins returns the client for pinned messages.
+func (c *Client) Pins() *Pins { return &Pins{rt: c.rt, def: c.def} }
+
 // Permissions returns the client for channel permission overwrites.
 func (c *Client) Permissions() *Permissions { return &Permissions{rt: c.rt} }
 

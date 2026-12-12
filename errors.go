@@ -23,6 +23,12 @@ var ErrTooManyFiles = errors.New("dctl: a message takes at most 10 files")
 // a control character.
 var ErrInvalidFile = errors.New("dctl: invalid attachment")
 
+// ErrInvalidComponent is returned before any request when a button or a modal breaks one of Discord's limits or the fields its style requires.
+var ErrInvalidComponent = errors.New("dctl: invalid message component")
+
+// ErrNotThread is returned by the thread state operations when the channel is not a thread.
+var ErrNotThread = errors.New("dctl: channel is not a thread")
+
 // AmbiguousGuildError is returned by [Guilds.Sole] when the bot is in more
 // than one server, so no single one can be chosen. Count is the number of
 // servers the bot is in.

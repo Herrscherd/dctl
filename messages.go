@@ -49,7 +49,7 @@ func (m *Messages) ReplyFiles(ctx context.Context, channelID, messageID, content
 func replyBody(messageID, content string) map[string]any {
 	return map[string]any{
 		fieldContent:        content,
-		"message_reference": map[string]any{"message_id": messageID, "fail_if_not_exists": false},
+		"message_reference": map[string]any{fieldMessageID: messageID, fieldFailIfNotExists: false},
 	}
 }
 

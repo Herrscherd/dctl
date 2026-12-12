@@ -24,7 +24,7 @@ type Components struct {
 func choiceMenuComponents(customID string, options []SelectOption) []map[string]any {
 	opts := make([]map[string]any, 0, len(options))
 	for _, option := range options {
-		fields := map[string]any{"label": clamp(option.Label), fieldValue: clamp(option.Value)}
+		fields := map[string]any{fieldLabel: clamp(option.Label), fieldValue: clamp(option.Value)}
 		if option.Description != "" {
 			fields["description"] = clamp(option.Description)
 		}
@@ -33,9 +33,9 @@ func choiceMenuComponents(customID string, options []SelectOption) []map[string]
 	return []map[string]any{{
 		fieldType: 1,
 		fieldComponents: []map[string]any{{
-			fieldType:   componentStringSelect,
-			"custom_id": customID,
-			"options":   opts,
+			fieldType:     componentStringSelect,
+			fieldCustomID: customID,
+			"options":     opts,
 		}},
 	}}
 }
@@ -54,7 +54,7 @@ func (c *Components) SendSelectMenu(ctx context.Context, channelID, replyTo, con
 		fieldComponents: choiceMenuComponents(customID, options),
 	}
 	if replyTo != "" {
-		body["message_reference"] = map[string]any{"message_id": replyTo, "fail_if_not_exists": false}
+		body["message_reference"] = map[string]any{fieldMessageID: replyTo, fieldFailIfNotExists: false}
 	}
 	var msg Message
 	if err := c.rt.Do(ctx, http.MethodPost, "/channels/"+seg(channel)+"/messages", body, &msg); err != nil {
