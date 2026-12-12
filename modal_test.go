@@ -64,6 +64,9 @@ func TestRespondModalRefusesInvalidModalBeforeAnyRequest(t *testing.T) {
 		"label over 45":    {CustomID: "m", Title: "T", Fields: []TextField{{CustomID: "f", Label: strings.Repeat("l", 46)}}},
 		"unknown style":    {CustomID: "m", Title: "T", Fields: []TextField{{CustomID: "f", Label: "F", Style: 7}}},
 		"empty field id":   {CustomID: "m", Title: "T", Fields: []TextField{{Label: "F"}}},
+		"max over 4000":    {CustomID: "m", Title: "T", Fields: []TextField{{CustomID: "f", Label: "F", MaxLength: 4001}}},
+		"min over max":     {CustomID: "m", Title: "T", Fields: []TextField{{CustomID: "f", Label: "F", MinLength: 10, MaxLength: 5}}},
+		"negative max":     {CustomID: "m", Title: "T", Fields: []TextField{{CustomID: "f", Label: "F", MaxLength: -3}}},
 		"placeholder long": {CustomID: "m", Title: "T", Fields: []TextField{{CustomID: "f", Label: "F", Placeholder: strings.Repeat("p", 101)}}},
 	}
 	for name, modal := range tests {

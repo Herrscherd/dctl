@@ -20,6 +20,7 @@ const (
 	maxModalFields      = 5
 	maxModalTitle       = 45
 	maxModalLabel       = 45
+	maxTextInputLength  = 4000
 	maxModalPlaceholder = 100
 	componentTextInput  = 4
 )
@@ -103,6 +104,9 @@ func (f TextField) encode() (map[string]any, error) {
 		}
 		fields["placeholder"] = f.Placeholder
 	}
+	if err := checkLengths(f.MinLength, f.MaxLength); err != nil {
+		return nil, err
+	}
 	if f.MinLength > 0 {
 		fields["min_length"] = f.MinLength
 	}
@@ -110,6 +114,16 @@ func (f TextField) encode() (map[string]any, error) {
 		fields["max_length"] = f.MaxLength
 	}
 	return fields, nil
+}
+
+func checkLengths(minLength, maxLength int) error {
+	if minLength < 0 || minLength > maxTextInputLength || maxLength < 0 || maxLength > maxTextInputLength {
+		return fmt.Errorf("%w: field lengths take 0 to %d", ErrInvalidComponent, maxTextInputLength)
+	}
+	if maxLength > 0 && minLength > maxLength {
+		return fmt.Errorf("%w: field min length %d is over its max length %d", ErrInvalidComponent, minLength, maxLength)
+	}
+	return nil
 }
 
 func checkText(what, text string, limit int) error {

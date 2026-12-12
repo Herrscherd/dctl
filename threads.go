@@ -119,6 +119,9 @@ func (t *Threads) Unlock(ctx context.Context, threadID string) error {
 }
 
 func (t *Threads) patchThread(ctx context.Context, threadID string, fields map[string]any) error {
+	if threadID == "" {
+		return fmt.Errorf("%w: empty thread id", ErrNotThread)
+	}
 	channels := &Channels{rt: t.rt, def: t.def}
 	channel, err := channels.Get(ctx, threadID)
 	if err != nil {
