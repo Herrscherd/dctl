@@ -2,6 +2,7 @@ package dctl
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 
 	"github.com/Herrscherd/dctl/internal/transport"
@@ -71,6 +72,65 @@ func (t *Threads) ForumPost(ctx context.Context, forumID, name, content string) 
 		return nil, err
 	}
 	return &channel, nil
+}
+
+// ActiveThreads lists the unarchived threads of guildID, filtered to the channel parentID when it is set.
+func (t *Threads) ActiveThreads(ctx context.Context, guildID, parentID string) ([]Channel, error) {
+	gid, err := t.def.resolveGuild(ctx, guildID)
+	if err != nil {
+		return nil, err
+	}
+	var listing struct {
+		Threads []Channel `json:"threads"`
+	}
+	if err := t.rt.Do(ctx, http.MethodGet, "/guilds/"+seg(gid)+"/threads/active", nil, &listing); err != nil {
+		return nil, err
+	}
+	if parentID == "" {
+		return listing.Threads, nil
+	}
+	kept := make([]Channel, 0, len(listing.Threads))
+	for _, thread := range listing.Threads {
+		if thread.ParentID == parentID {
+			kept = append(kept, thread)
+		}
+	}
+	return kept, nil
+}
+
+// Archive archives threadID and returns [ErrNotThread] for any other channel, so it never deletes one.
+func (t *Threads) Archive(ctx context.Context, threadID string) error {
+	return t.patchThread(ctx, threadID, map[string]any{fieldArchived: true})
+}
+
+// Unarchive reopens threadID and returns [ErrNotThread] for any other channel.
+func (t *Threads) Unarchive(ctx context.Context, threadID string) error {
+	return t.patchThread(ctx, threadID, map[string]any{fieldArchived: false})
+}
+
+// Lock locks threadID so that only members with MANAGE_THREADS can post in it.
+func (t *Threads) Lock(ctx context.Context, threadID string) error {
+	return t.patchThread(ctx, threadID, map[string]any{"locked": true})
+}
+
+// Unlock lifts the lock on threadID.
+func (t *Threads) Unlock(ctx context.Context, threadID string) error {
+	return t.patchThread(ctx, threadID, map[string]any{"locked": false})
+}
+
+func (t *Threads) patchThread(ctx context.Context, threadID string, fields map[string]any) error {
+	if threadID == "" {
+		return fmt.Errorf("%w: empty thread id", ErrNotThread)
+	}
+	channels := &Channels{rt: t.rt, def: t.def}
+	channel, err := channels.Get(ctx, threadID)
+	if err != nil {
+		return err
+	}
+	if !isThread(channel.Type) {
+		return fmt.Errorf("%w: %s is type %d", ErrNotThread, threadID, channel.Type)
+	}
+	return t.rt.Do(ctx, http.MethodPatch, "/channels/"+seg(threadID), fields, nil)
 }
 
 const autoArchive = 1440
