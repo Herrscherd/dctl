@@ -41,7 +41,7 @@ type ImageChange struct {
 // SetImages changes the avatar and banner of the bot account. The media types
 // are checked before any request. A change with no field set sends nothing.
 func (s *Self) SetImages(ctx context.Context, change ImageChange) error {
-	body := map[string]any{}
+	body := make(map[string]any)
 	if change.Avatar != nil {
 		if err := putImage(body, "avatar", *change.Avatar); err != nil {
 			return err

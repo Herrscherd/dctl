@@ -14,7 +14,7 @@ func TestFetchSendsNoTokenToCDN(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth = r.Header.Get("Authorization")
 		w.Header().Set("Content-Type", "image/png")
-		_, _ = w.Write([]byte("png"))
+		writeBody(t, w, "png")
 	}))
 	defer srv.Close()
 
@@ -33,7 +33,7 @@ func TestFetchSendsNoTokenToCDN(t *testing.T) {
 func TestFetchReturnsAPIErrorOnStatus(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
-		_, _ = w.Write([]byte("missing"))
+		writeBody(t, w, "missing")
 	}))
 	defer srv.Close()
 
@@ -46,7 +46,7 @@ func TestFetchReturnsAPIErrorOnStatus(t *testing.T) {
 
 func TestFetchRefusesOversizedAsset(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(strings.Repeat("a", maxAssetBytes+1)))
+		writeBody(t, w, strings.Repeat("a", maxAssetBytes+1))
 	}))
 	defer srv.Close()
 

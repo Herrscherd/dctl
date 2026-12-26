@@ -13,7 +13,7 @@ import (
 // A non-2xx status returns a [*APIError], and a body over the size bound
 // returns [ErrAssetTooLarge] instead of a truncated file.
 func (h *HTTP) Fetch(ctx context.Context, rawURL string) (Asset, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, http.NoBody)
 	if err != nil {
 		return Asset{}, err
 	}
