@@ -3,6 +3,7 @@ package transport
 import (
 	"context"
 	"encoding/json"
+	"net/http"
 )
 
 // Call is one captured request.
@@ -17,6 +18,7 @@ type Call struct {
 type Stub struct {
 	calls    []Call
 	replies  []string
+	assets   []Asset
 	err      error
 	nextErrs []error
 	disabled bool
@@ -40,6 +42,12 @@ func (s *Stub) Fail(err error) *Stub { s.err = err; return s }
 // FailNext queues an error returned by exactly one upcoming Do, in FIFO order.
 // A nil entry lets that call succeed normally.
 func (s *Stub) FailNext(err error) *Stub { s.nextErrs = append(s.nextErrs, err); return s }
+
+// ReplyAsset queues a canned CDN asset (consumed in order by Fetch).
+func (s *Stub) ReplyAsset(data []byte, contentType string) *Stub {
+	s.assets = append(s.assets, Asset{Data: data, ContentType: contentType})
+	return s
+}
 
 // Last returns the most recently captured call, or a zero Call if none recorded.
 func (s *Stub) Last() Call {
@@ -72,4 +80,19 @@ func (s *Stub) Do(_ context.Context, method, path string, body, out any) error {
 	reply := s.replies[0]
 	s.replies = s.replies[1:]
 	return json.Unmarshal([]byte(reply), out)
+}
+
+// Fetch records the URL as the call path, then returns the next queued asset or
+// the error set by [Stub.Fail].
+func (s *Stub) Fetch(_ context.Context, rawURL string) (Asset, error) {
+	s.calls = append(s.calls, Call{Method: http.MethodGet, Path: rawURL})
+	if s.err != nil {
+		return Asset{}, s.err
+	}
+	if len(s.assets) == 0 {
+		return Asset{}, nil
+	}
+	asset := s.assets[0]
+	s.assets = s.assets[1:]
+	return asset, nil
 }

@@ -39,6 +39,9 @@ const (
 	PermModerateMembers Perm = 1 << 40
 )
 
+// Has reports whether every bit of flag is set in p.
+func (p Perm) Has(flag Perm) bool { return p&flag == flag }
+
 // Channel types not already declared in channels.go, for ChannelTypes.
 const (
 	ChannelDM    = 1

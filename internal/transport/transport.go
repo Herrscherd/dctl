@@ -25,6 +25,8 @@ const DefaultBase = "https://discord.com/api/v10"
 const (
 	defaultTimeout   = 15 * time.Second
 	maxResponseBytes = 1 << 20
+	maxAssetBytes    = 8 << 20
+	userAgent        = "dctl (https://github.com/Herrscherd/dctl, 1.0)"
 )
 
 // ErrDisabled is returned by Do when no bot token is configured.
@@ -64,8 +66,18 @@ type Multipart struct {
 // A [Multipart] body is sent as multipart/form-data instead of JSON.
 type Doer interface {
 	Do(ctx context.Context, method, path string, body, out any) error
+	Fetch(ctx context.Context, rawURL string) (Asset, error)
 	Enabled() bool
 }
+
+// Asset is a file downloaded from the Discord CDN: its bytes and the media type the CDN served.
+type Asset struct {
+	Data        []byte
+	ContentType string
+}
+
+// ErrAssetTooLarge is returned by [Doer.Fetch] when the file exceeds the size bound.
+var ErrAssetTooLarge = errors.New("dctl: asset exceeds the size limit")
 
 // HTTP is the real Doer.
 type HTTP struct {
@@ -276,7 +288,7 @@ func (h *HTTP) attempt(ctx context.Context, method, path string, enc encoded) (r
 		return response{}, err
 	}
 	req.Header.Set("Authorization", "Bot "+h.token)
-	req.Header.Set("User-Agent", "dctl (https://github.com/Herrscherd/dctl, 1.0)")
+	req.Header.Set("User-Agent", userAgent)
 	if enc.contentType != "" {
 		req.Header.Set("Content-Type", enc.contentType)
 	}

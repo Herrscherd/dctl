@@ -26,6 +26,7 @@ msgs, _ := c.Messages().Read(ctx, "", 20, "")           // oldest-first
 | `Channels()` | `List` `Get` `Type` `Create` `CreateUnder` `Rename` `Update` `Delete` `Ensure` `EnsureUnder` `Archive` |
 | `Guilds()` | `List` `Sole` |
 | `Members()` | `List` `Get` `Kick` `Ban` |
+| `Self()` | `Get` `Application` `ApplicationCommands` `SetDescription` `SetNickname` `SetImages` `BannerImage` `Permissions` |
 | `Roles()` | `List` `Create` `Update` `Delete` `Assign` `Unassign` |
 | `Threads()` | `Start` `StartPrivate` `AddMember` `CreateForum` `ForumPost` `ActiveThreads` `Archive` `Unarchive` `Lock` `Unlock` |
 | `Pins()` | `List` `Pin` `Unpin` |

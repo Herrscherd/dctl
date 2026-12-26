@@ -14,6 +14,7 @@ type Client struct {
 	def          *defaults
 	guilds       *Guilds
 	interactions *Interactions
+	self         *Self
 }
 
 // ClientOption configures a Client.
@@ -84,6 +85,7 @@ func newWith(doer transport.Doer, defaultChannel string) *Client {
 		def:          def,
 		guilds:       guilds,
 		interactions: &Interactions{rt: doer, def: def},
+		self:         &Self{rt: doer, def: def},
 	}
 }
 
@@ -130,6 +132,9 @@ func (c *Client) Webhooks() *Webhooks { return &Webhooks{rt: c.rt} }
 
 // Interactions returns the client that answers interactions.
 func (c *Client) Interactions() *Interactions { return c.interactions }
+
+// Self returns the client for the bot account, its application and its nickname.
+func (c *Client) Self() *Self { return c.self }
 
 // Components returns the client for message components.
 func (c *Client) Components() *Components { return &Components{rt: c.rt, def: c.def} }
